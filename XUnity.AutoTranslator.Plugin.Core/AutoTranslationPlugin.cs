@@ -463,6 +463,7 @@ namespace XUnity.AutoTranslator.Plugin.Core
                UseShellExecute = false,
                WorkingDirectory = Path.GetDirectoryName( exePath )
             };
+            XUnity.AutoTranslator.Plugin.Core.Updating.ShadowUpdateGate.StripLoaderEnv( startInfo );
             startInfo.EnvironmentVariables[ RelaunchMarkerEnvVar ] = "1";
 
             Process.Start( startInfo );

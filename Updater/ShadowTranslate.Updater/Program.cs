@@ -327,6 +327,8 @@ namespace ShadowTranslate.Updater
                     foreach (var a in _o.GameArgs) { if (sb.Length > 0) sb.Append(' '); sb.Append(U.Quote(a)); }
                     var psi = new ProcessStartInfo(_o.GameExe, sb.ToString());
                     psi.WorkingDirectory = _root; psi.UseShellExecute = false;
+                    var stripped = U.StripLoaderEnv(psi);
+                    if (stripped.Count > 0) Log.Info("Из окружения новой игры убраны переменные загрузчика (иначе BepInEx не загрузится): " + string.Join(", ", stripped));
                     psi.EnvironmentVariables["SHADOWTRANSLATE_JUST_UPDATED"] = "1";
                     Process.Start(psi);
                     Log.Info("Игра запущена.");

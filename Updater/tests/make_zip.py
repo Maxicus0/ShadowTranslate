@@ -1,8 +1,8 @@
 import zipfile, os, random, sys
 out, ver, wrap = sys.argv[1], sys.argv[2], (len(sys.argv) > 3 and sys.argv[3] == "wrap")
 random.seed(1)
-big = bytes(random.getrandbits(8) for _ in range(300000)) * 30   # ~9 МБ, плохо сжимается не будет, но размер ок
-rnd = os.urandom(6_000_000)  # несжимаемые 6 МБ
+big = bytes(random.getrandbits(8) for _ in range(300000)) * 30
+rnd = os.urandom(6_000_000)
 files = {
  "BepInEx/plugins/XUnity.AutoTranslator/XUnity.AutoTranslator.Plugin.Core.dll": ("PLUGIN v%s" % ver).encode() * 1000,
  "BepInEx/config/AutoTranslatorConfig.ini": b"[Behaviour]\nUpstreamDefault=1\n",

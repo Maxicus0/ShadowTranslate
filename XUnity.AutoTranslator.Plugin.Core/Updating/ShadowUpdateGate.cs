@@ -64,6 +64,8 @@ namespace XUnity.AutoTranslator.Plugin.Core.Updating
                UseShellExecute = false,
                CreateNoWindow = true
             };
+            var stripped = StripLoaderEnv( psi );
+            if( stripped.Count > 0 ) L( "из окружения обновлятора убраны переменные загрузчика (иначе перезапущенная игра стартует без BepInEx): " + string.Join( ", ", stripped ) );
             updater = Process.Start( psi );
             L( "проверка обновлений запущена (подробный журнал: ShadowTranslate\\updater.log)." );
 
@@ -126,6 +128,22 @@ namespace XUnity.AutoTranslator.Plugin.Core.Updating
             L( "сбой модуля обновления (игра запускается как обычно): " + e.GetType().Name + ": " + e.Message );
             AbandonUpdater( updater );
          }
+      }
+
+      internal static List<string> StripLoaderEnv( ProcessStartInfo psi )
+      {
+         var removed = new List<string>();
+         var keys = new List<string>();
+         foreach( System.Collections.DictionaryEntry de in psi.EnvironmentVariables ) keys.Add( (string)de.Key );
+         foreach( var k in keys )
+         {
+            if( !k.StartsWith( "DOORSTOP_", StringComparison.OrdinalIgnoreCase ) ) continue;
+            if( k.Equals( "DOORSTOP_DISABLE", StringComparison.OrdinalIgnoreCase ) ) continue;
+            psi.EnvironmentVariables.Remove( k );
+            removed.Add( k.ToUpperInvariant() );
+         }
+         removed.Sort( StringComparer.Ordinal );
+         return removed;
       }
 
       private static void AbandonUpdater( Process p )

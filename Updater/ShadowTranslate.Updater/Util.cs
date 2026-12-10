@@ -10,7 +10,7 @@ namespace ShadowTranslate.Updater
 {
     internal static class U
     {
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
 
         public static string Hex(byte[] b)
         {
@@ -27,6 +27,22 @@ namespace ShadowTranslate.Updater
         public static string Mb(long bytes)
         {
             return (bytes / 1048576.0).ToString("0.0", CultureInfo.InvariantCulture);
+        }
+
+        public static List<string> StripLoaderEnv(System.Diagnostics.ProcessStartInfo psi)
+        {
+            var removed = new List<string>();
+            var keys = new List<string>();
+            foreach (System.Collections.DictionaryEntry de in psi.EnvironmentVariables) keys.Add((string)de.Key);
+            foreach (var k in keys)
+            {
+                if (!k.StartsWith("DOORSTOP_", StringComparison.OrdinalIgnoreCase)) continue;
+                if (k.Equals("DOORSTOP_DISABLE", StringComparison.OrdinalIgnoreCase)) continue;
+                psi.EnvironmentVariables.Remove(k);
+                removed.Add(k.ToUpperInvariant());
+            }
+            removed.Sort(StringComparer.Ordinal);
+            return removed;
         }
 
         public static string Quote(string a)
